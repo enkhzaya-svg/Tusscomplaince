@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TUSS.io - Global AI Governance Master Web</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; overflow: hidden; background-color: #F8FAFC; color: #0F172A; }
+
+        /* Smooth Animation Flow */
+        .data-element { 
+            transition: all 3000ms cubic-bezier(0.34, 1.56, 0.64, 1); 
+            z-index: 10; 
+        }
+        .ui-layer { z-index: 100; }
+        .dashboard-layer { z-index: 95; position: relative; }
+
+        @keyframes scan-glow {
+            0% { transform: translateY(-50px); opacity: 0; }
+            20% { opacity: 0.7; }
+            80% { opacity: 0.7; }
+            100% { transform: translateY(800px); opacity: 0; }
+        }
+        .ai-scanner-line { animation: scan-glow 4s ease-in-out infinite; }
+
+        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-spin-slow { animation: spin-slow 20s linear infinite; }
+
+        @keyframes magic-sparkle {
+            0%, 100% { filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.5)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 30px rgba(59, 130, 246, 0.8)); transform: scale(1.05); }
+        }
+        .magic-ai-icon { animation: magic-sparkle 3s ease-in-out infinite; }
+
+        .step-layer {
+            opacity: 0; transform: scale(0.98); pointer-events: none;
+            transition: all 1200ms cubic-bezier(0.4, 0, 0.2, 1); position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .step-layer.active { opacity: 1; transform: scale(1); pointer-events: auto; z-index: 20; }
+
+        /* Building Evolution */
+        .building-container { transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .building-glow { filter: drop-shadow(0 0 35px rgba(59, 130, 246, 0.6)); }
+
+        #count-non, #count-clarify, #count-follow, #count-compliant { font-variant-numeric: tabular-nums; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        #dynamic-dashboard {
+            transition: all 1500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 98;
+        }
+
+        /* 3D Flip Card Styles */
+        .perspective-1000 { perspective: 1000px; }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .group.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .card-back {
+            background: linear-gradient(135deg, #1e3a8a, #0a1e4d);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        /* Shield Counter Pulse */
+        .shield-glow-green { filter: drop-shadow(0 0 40px rgba(16, 185, 129, 0.5)); }
+
+        /* Timeline and Metrics */
+        .timeline-item { border-left: 2px solid #3b82f6; padding-left: 20px; margin-bottom: 20px; position: relative; text-align: left; }
+        .timeline-item::before { content: ''; position: absolute; left: -7px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.5); }
+        .metric-badge { background: #F1F5F9; border: 1px solid #E2E8F0; padding: 10px 15px; border-radius: 12px; text-align: center; }
+    </style>
+</head>
+<body class="select-none bg-[#F9FBFF]">
+
+    <main class="h-screen w-full relative overflow-hidden">
+        
+        <div id="data-container" class="absolute inset-0 z-10 pointer-events-none"></div>
+
+        <!-- SHARED DYNAMIC DASHBOARD -->
+        <div id="dynamic-dashboard" class="absolute left-1/2 -translate-x-1/2 opacity-0 pointer-events-none">
+            <div class="bg-white rounded-[40px] shadow-2xl border border-slate-100 flex flex-col lg:flex-row items-stretch overflow-hidden">
+                <div class="flex flex-1 items-center divide-x divide-slate-100 py-6 px-8">
+                    <div class="flex-1 px-6 text-center group">
+                        <div id="count-non" class="text-4xl md:text-5xl font-black text-slate-900 leading-none mb-1">0</div>
+                        <div class="flex items-center justify-center gap-1.5 text-rose-500 font-bold uppercase text-[8px] tracking-widest whitespace-nowrap">Non-Compliant</div>
+                    </div>
+                    <div class="flex-1 px-6 text-center">
+                        <div id="count-clarify" class="text-4xl md:text-5xl font-black text-slate-900 leading-none mb-1">0</div>
+                        <div class="flex items-center justify-center gap-1.5 text-sky-400 font-bold uppercase text-[8px] tracking-widest whitespace-nowrap">Clarify</div>
+                    </div>
+                    <div class="flex-1 px-6 text-center">
+                        <div id="count-follow" class="text-4xl md:text-5xl font-black text-slate-900 leading-none mb-1">0</div>
+                        <div class="flex items-center justify-center gap-1.5 text-amber-500 font-bold uppercase text-[9px] tracking-widest whitespace-nowrap">Follow-up</div>
+                    </div>
+                    <div class="flex-1 px-6 text-center" id="compliant-bin">
+                        <div id="count-compliant" class="text-4xl md:text-5xl font-black text-slate-900 leading-none mb-1">0</div>
+                        <div class="flex items-center justify-center gap-1.5 text-emerald-500 font-bold uppercase text-[8px] tracking-widest whitespace-nowrap">Compliant</div>
+                    </div>
+                </div>
+                <div class="bg-blue-600 px-10 py-6 flex flex-col justify-center text-white text-center min-w-[200px]">
+                    <div class="text-5xl font-black tracking-tighter leading-none mb-1">104</div>
+                    <div class="flex items-center justify-center gap-2 opacity-80 uppercase font-black text-[9px] tracking-widest">Total</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LAYER 0: INTRODUCTION (EXTENDED WITH LOGO 12padfEwzFGRKspLR61KQYmQKLrc-L712) -->
+        <div class="step-layer active" id="layer-0">
+            <div class="w-full max-w-[95%] h-[92vh] grid grid-cols-12 gap-6 items-stretch px-10 overflow-hidden">
+                <!-- Left: Hero Section -->
+                <div class="col-span-12 lg:col-span-8 flex flex-col gap-6">
+                    <div class="bg-gradient-to-br from-[#0a1e4d] to-[#1e3a8a] p-10 md:p-14 rounded-[56px] text-white shadow-2xl relative overflow-hidden flex-grow flex flex-col justify-center border border-white/10">
+                        <!-- Background Watermark -->
+                        <img src="https://lh3.googleusercontent.com/d/12padfEwzFGRKspLR61KQYmQKLrc-L712" alt="Watermark" class="absolute -top-10 -right-10 w-96 h-96 opacity-5 grayscale invert object-contain">
+                        
+                        <div class="flex items-center gap-6 mb-8">
+                             <!-- Main Header Logo Updated -->
+                             <img src="https://lh3.googleusercontent.com/d/12padfEwzFGRKspLR61KQYmQKLrc-L712" alt="TUS Logo" class="h-16 w-auto object-contain">
+                             <div class="h-10 w-px bg-white/20"></div>
+                             <h2 class="text-xl md:text-2xl font-black tracking-[0.2em] opacity-80 uppercase italic">Complicated биш Complete болгоно</h2>
+                        </div>
+                        
+                        <h1 class="text-5xl md:text-8xl font-black tracking-tighter leading-none mb-6 uppercase italic">TUS SOLUTION</h1>
+                        
+                        <p class="text-blue-100 font-medium text-lg md:text-xl italic border-l-4 border-blue-400 pl-8 mb-10 max-w-3xl leading-relaxed">
+                            Бид 2016 оноос хойш системийн инженерчлэлийг AI технологитой хослуулан байгууллагын засаглалыг баталгаажуулж буй Google Technology Partner компани юм.
+                        </p>
+                        
+                        <!-- High Level Metrics -->
+                        <div class="grid grid-cols-4 gap-6 pt-8 border-t border-white/10">
+                             <div><p class="text-3xl font-black text-blue-400">98%</p><p class="text-[9px] font-bold uppercase tracking-[0.2em] opacity-50">AI Accuracy</p></div>
+                             <div><p class="text-3xl font-black text-blue-400">730+</p><p class="text-[9px] font-bold uppercase tracking-[0.2em] opacity-50">Law Analysis</p></div>
+                             <div><p class="text-3xl font-black text-blue-400">40+</p><p class="text-[9px] font-bold uppercase tracking-[0.2em] opacity-50">Systems Modeled</p></div>
+                             <div><p class="text-3xl font-black text-blue-400">USA/SG</p><p class="text-[9px] font-bold uppercase tracking-[0.2em] opacity-50">Global Reach</p></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Research Focus Row -->
+                    <div class="grid grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600"><i data-lucide="microscope" class="w-6 h-6"></i></div>
+                            <div>
+                                <h3 class="text-[10px] font-black text-blue-600 uppercase mb-1 text-left">Ухаалаг хот</h3>
+                                <p class="text-[11px] font-bold text-slate-500 text-left">INCOSE-той хамтарсан загвар</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600"><i data-lucide="scale" class="w-6 h-6"></i></div>
+                            <div>
+                                <h3 class="text-[10px] font-black text-emerald-600 uppercase mb-1 text-left">D Parlament</h3>
+                                <p class="text-[11px] font-bold text-slate-500 text-left">Хууль үнэлэх AI аргачлал</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm flex items-center gap-4">
+                            <div class="w-12 h-12 bg-rose-50 rounded-2xl flex items-center justify-center text-rose-600"><i data-lucide="award" class="w-6 h-6"></i></div>
+                            <div>
+                                <h3 class="text-[10px] font-black text-rose-600 uppercase mb-1 text-left">SG Startups</h3>
+                                <p class="text-[11px] font-bold text-slate-500 text-left">Global TOP 100 Startup</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Detailed Timeline & Trust -->
+                <div class="col-span-12 lg:col-span-4 flex flex-col gap-6">
+                    <div class="bg-white p-10 rounded-[56px] border border-slate-100 shadow-xl flex-grow flex flex-col overflow-hidden">
+                        <h3 class="text-xs font-black text-slate-900 uppercase tracking-widest mb-8 border-b border-slate-50 pb-4 text-left">ОНОВЧТОЙ ТҮҮХЭН ЗАМНАЛ</h3>
+                        <div class="flex-grow overflow-y-auto no-scrollbar pr-4">
+                            <div class="timeline-item">
+                                <p class="text-[10px] font-black text-blue-500 mb-1 uppercase">2016 - ҮҮСГЭН БАЙГУУЛАГДАВ</p>
+                                <p class="text-[12px] font-bold text-slate-600 leading-snug">Нийгмийн системийн инженерчлэлийн суурь шийдлүүдийг боловсруулж эхлэв.</p>
+                            </div>
+                            <div class="timeline-item">
+                                <p class="text-[10px] font-black text-blue-500 mb-1 uppercase">2019 - ОУ-ЫН ХҮЛЭЭН ЗӨВШӨӨРӨЛ</p>
+                                <p class="text-[12px] font-bold text-slate-600 leading-snug">INCOSE гишүүн болов. Оюуны өмч ба ISO-9001 баталгаажуулалт.</p>
+                            </div>
+                            <div class="timeline-item">
+                                <p class="text-[10px] font-black text-blue-500 mb-1 uppercase">2022 - GOOGLE PARTNERSHIP</p>
+                                <p class="text-[12px] font-bold text-slate-600 leading-snug">Google компанийн албан ёсны технологийн түнш (ISV) байгууллага болов.</p>
+                            </div>
+                            <div class="timeline-item border-l-emerald-500">
+                                <p class="text-[10px] font-black text-emerald-500 mb-1 uppercase">2024 - ГАДААД САЛБАР</p>
+                                <p class="text-[12px] font-bold text-slate-600 leading-snug">Сингапур дахь ОУ-ын салбар нээгдэж, ACE.SG инкубаторт хамрагдав.</p>
+                            </div>
+                            <div class="timeline-item border-l-rose-500">
+                                <p class="text-[10px] font-black text-rose-500 mb-1 uppercase">2025 - AI REVOLUTION</p>
+                                <p class="text-[12px] font-bold text-slate-600 leading-snug italic">tuss.io платформ шинэчлэгдэж, AI-аар 378 хуульд хүний эрхийн шинжилгээ хийв.</p>
+                            </div>
+                            <div class="timeline-item border-l-orange-400">
+                                <p class="text-[10px] font-black text-orange-400 mb-1 uppercase">2026 - АНУ-ЫН ТҮНШЛЭЛ</p>
+                                <p class="text-[12px] font-bold text-slate-600 leading-snug font-bold">Science of Laws Institute (USA)-тай хамтын ажиллагааг эхлүүлэв.</p>
+                            </div>
+                        </div>
+                        <div class="mt-8 grid grid-cols-3 gap-3 border-t border-slate-50 pt-8">
+                             <div class="metric-badge"><p class="text-sm font-black">18</p><p class="text-[7px] text-slate-400 uppercase font-black">Алгоритм</p></div>
+                             <div class="metric-badge"><p class="text-sm font-black">16</p><p class="text-[7px] text-slate-400 uppercase font-black">Журам</p></div>
+                             <div class="metric-badge"><p class="text-sm font-black">12</p><p class="text-[7px] text-slate-400 uppercase font-black">Загвар</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LAYER 1: DATA (Chaos with Magic Wand) -->
+        <div class="step-layer" id="layer-1">
+            <div class="w-full h-full flex items-center justify-between px-24 relative">
+                <div class="w-1/4 flex flex-col items-center opacity-30">
+                    <i data-lucide="files" class="w-20 h-20 text-slate-400 mb-4"></i>
+                    <p class="text-slate-500 font-black uppercase tracking-widest text-center text-xs">Байгууллагын Дата</p>
+                </div>
+                <div class="w-2/4 flex flex-col items-center">
+                    <div class="w-32 h-32 bg-blue-600 rounded-[40px] flex items-center justify-center shadow-[0_0_80px_rgba(37,99,235,0.6)] magic-ai-icon relative cursor-pointer group">
+                        <i data-lucide="wand-2" class="text-white w-16 h-16 group-hover:rotate-12 transition-transform duration-500"></i>
+                        <div class="absolute inset-0 border-4 border-dashed border-blue-300 rounded-[40px] animate-spin-slow"></div>
+                        <div class="absolute -top-4 -right-4 text-blue-400 animate-pulse"><i data-lucide="sparkles" class="w-6 h-6"></i></div>
+                    </div>
+                    <p class="mt-8 text-blue-600 font-black uppercase tracking-[0.4em] text-xs text-center">AI COMPLIANCE ЭХЛҮҮЛЭХ</p>
+                </div>
+                <div class="w-1/4 flex flex-col items-center opacity-30">
+                    <i data-lucide="book-open" class="w-20 h-20 text-slate-400 mb-4"></i>
+                    <p class="text-slate-500 font-black uppercase tracking-widest text-center text-xs">Стандарт / Хууль</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- LAYER 2: INSIGHT (Scanning) -->
+        <div class="step-layer" id="layer-2">
+            <div class="absolute inset-0 pointer-events-none ui-layer overflow-hidden"><div class="h-[3px] w-full bg-blue-500/50 ai-scanner-line shadow-[0_0_40px_#3b82f6]"></div></div>
+        </div>
+
+        <!-- LAYER 3: TRANSFORM -->
+        <div class="step-layer" id="layer-3">
+             <div class="bg-white/90 backdrop-blur px-12 py-8 rounded-[40px] border border-blue-100 shadow-2xl text-center max-w-xl z-50">
+                <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-6"><i data-lucide="wand-2" class="text-blue-600 w-8 h-8"></i></div>
+                <h3 class="text-blue-600 font-black text-2xl uppercase tracking-[0.3em] mb-4 italic leading-tight uppercase">Өгөгдөл цэгцлэх процесс</h3>
+                <p class="text-slate-500 font-bold leading-relaxed text-sm">Бүх өгөгдөл нийцлийн төлөвөөрөө тоондоо шингэж байна. <br><span class="text-emerald-500 uppercase text-[10px] tracking-widest">Нийцэлтэй (49) өгөгдөл тоондоо уусаж байна...</span><br><span class="text-blue-500 uppercase text-[10px] tracking-widest">Нийцэлгүй хэсгээс "Ажил" (TASK) шинээр үүсэж байна...</span></p>
+             </div>
+        </div>
+
+        <!-- LAYER 4: PDCA -->
+        <div class="step-layer" id="layer-4">
+             <div class="relative w-full h-full flex flex-col items-center justify-center pt-16">
+                <div id="building-wrap" class="relative w-72 h-72 z-20 building-container flex items-center justify-center bg-white rounded-full shadow-2xl border-4 border-blue-50">
+                    <div id="building-visual" class="w-48 h-48 text-blue-600 transition-all duration-500">
+                        <i data-lucide="building" class="w-full h-full opacity-40"></i>
+                    </div>
+                    <div class="absolute inset-0 border-8 border-dashed border-blue-100/50 rounded-full animate-spin-slow"></div>
+                </div>
+                <div class="absolute top-[15%] flex gap-12 z-30 font-black text-[10px] text-slate-400">
+                    <span class="bg-white px-6 py-2 rounded-xl shadow-xl border border-slate-100">PLAN</span>
+                    <span class="bg-white px-6 py-2 rounded-xl shadow-xl border border-slate-100">DO</span>
+                    <span class="bg-white px-6 py-2 rounded-xl shadow-xl border border-slate-100">CHECK</span>
+                    <span class="bg-white px-6 py-2 rounded-xl shadow-xl border border-slate-100">ACT</span>
+                </div>
+                <div class="mt-12 text-center">
+                    <h3 class="text-3xl font-black text-slate-900 uppercase italic">PDCA ОНОВЧЛОЛ</h3>
+                    <p class="text-sm font-bold text-blue-600 mt-2 tracking-widest uppercase">Байгууллагыг системтэйгээр сайжруулж байна</p>
+                </div>
+             </div>
+        </div>
+
+        <!-- LAYER 5: RESULT (Shield + Updated Logo 12padfEwzFGRKspLR61KQYmQKLrc-L712) -->
+        <div class="step-layer" id="layer-5">
+             <div id="final-shield" class="relative w-[480px] h-[580px] bg-white border-[24px] border-emerald-500 rounded-[120px] shadow-2xl flex flex-col items-center justify-center overflow-hidden z-20 transition-all duration-1000">
+                <div class="absolute inset-0 bg-emerald-50/30"></div>
+                
+                <div class="z-20 flex flex-col items-center justify-center gap-6">
+                    <!-- Final Result Shield Logo -->
+                    <img src="https://lh3.googleusercontent.com/d/12padfEwzFGRKspLR61KQYmQKLrc-L712" alt="TUSS Logo Result" class="h-20 w-auto object-contain transition-all duration-1000">
+                    
+                    <div id="governance-score" class="text-8xl font-black text-emerald-500 tracking-tighter italic leading-none">0%</div>
+                    
+                    <div class="text-center px-8">
+                        <h2 class="text-2xl font-black uppercase tracking-tighter text-emerald-600 italic leading-none mb-2">AI COMPLAINCE</h2>
+                        <div class="w-24 h-1 bg-emerald-400 mx-auto rounded-full opacity-40 mb-4"></div>
+                        <p class="text-[13px] font-black uppercase tracking-[0.2em] text-emerald-700 italic text-center">Complicated биш Complete болгоно</p>
+                    </div>
+                    
+                    <div class="mt-2 text-emerald-400 animate-pulse"><i data-lucide="shield-check" class="w-8 h-8"></i></div>
+                </div>
+             </div>
+        </div>
+
+        <!-- LAYER 6: 7 AI COMPLIANCE MODULES -->
+        <div class="step-layer" id="layer-6">
+            <div class="w-full max-w-7xl px-10 flex flex-col h-full pt-10 overflow-y-auto no-scrollbar pb-32">
+                <div class="text-center mb-10">
+                    <h2 class="text-4xl font-black text-slate-900 uppercase tracking-tighter italic leading-none text-center">AI COMPLIANCE ҮНЭЛГЭЭ</h2>
+                    <p class="text-blue-600 font-bold text-xs uppercase tracking-[0.3em] mt-3 text-center">* Карт дээр дарж тайлбарыг харна уу</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-4" id="modules-grid"></div>
+            </div>
+        </div>
+
+        <!-- LAYER 7: FINAL CTA -->
+        <div class="step-layer" id="layer-7">
+            <div class="w-full max-w-4xl text-center space-y-12">
+                <!-- Using provided logo for final CTA -->
+                <img src="https://lh3.googleusercontent.com/d/12padfEwzFGRKspLR61KQYmQKLrc-L712" alt="Logo" class="h-24 mx-auto mb-10 object-contain grayscale opacity-60">
+                <h2 class="text-6xl md:text-8xl font-black text-slate-900 uppercase italic leading-none text-center">ПРОГРАММТАЙ<br>ТАНИЛЦАЯ</h2>
+                <a href="https://www.tuss.io" target="_blank" class="inline-flex items-center gap-4 px-12 py-6 bg-blue-600 text-white rounded-[32px] shadow-xl transition-transform hover:scale-105 group mx-auto">
+                    <span class="text-2xl font-black uppercase">TUSS.io Нээх</span><i data-lucide="arrow-up-right" class="w-8 h-8"></i>
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- COMPACT NAVIGATION (No Speaker Notes) -->
+    <nav class="fixed bottom-10 left-1/2 -translate-x-1/2 ui-layer flex flex-col items-center">
+        <div class="bg-white/90 backdrop-blur-xl shadow-2xl border border-slate-200/60 rounded-full p-1.5 flex items-center gap-4 px-6">
+            <button id="prev-btn" class="p-2 rounded-full text-slate-400 hover:text-slate-800 disabled:opacity-10 active:scale-90 transition-all"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+            <div class="flex gap-1.5" id="nav-pips-container"></div>
+            <button id="next-btn" class="p-2 rounded-full text-blue-600 bg-blue-50 hover:bg-blue-100 active:scale-90 transition-all"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+        </div>
+    </nav>
+
+    <script>
+        const totalPoints = 104;
+        const state = { activeStep: 0 };
+
+        const modules = [
+            { id: 1, name: "Чанарын шинжилгээ", icon: "file-search", desc: "Амьдралд нийцэхгүй дүрэм журмын эрсдэлийг 5 минутын дотор шинжилнэ." },
+            { id: 2, name: "Нийцлийн шинжилгээ", icon: "check-square", desc: "Гэрээ, дүрэм, хуулийн зөрчлийг систем автоматаар хянана." },
+            { id: 3, name: "Зөрүүний шинжилгээ", icon: "git-compare", desc: "Олон улсын стандарт ба баримтын зөрүүг AI-аар илрүүлнэ." },
+            { id: 4, name: "Эрсдэлийн үнэлгээ", icon: "shield-alert", desc: "Засаглалын далд эрсдэлийг оношилж, шийдэл тодорхойлно." },
+            { id: 5, name: "Хүний эрх", icon: "users", desc: "Хууль тогтоомжийн хүний эрхийн нийцлийг AI-аар үнэлнэ." },
+            { id: 6, name: "Эрсдэл, боломж", icon: "trending-up", desc: "Байгууллагын ирээдүйн эрсдэл болон өсөх боломжийг шинжилнэ." },
+            { id: 7, name: "Дүрэм боловсруулах", icon: "edit-3", desc: "Системлэг дүрэм журмын төслийг AI-аар боловсруулна." }
+        ];
+
+        const steps = [
+            { id: 0, title: "INTRO" },
+            { id: 1, title: "DATA" },
+            { id: 2, title: "INSIGHT" },
+            { id: 3, title: "ACTION: TRANSFORM" },
+            { id: 4, title: "ACTION: PDCA" },
+            { id: 5, title: "RESULT" },
+            { id: 6, title: "MODULES" },
+            { id: 7, title: "CTA" }
+        ];
+
+        const statusGroups = [
+            { id: 'non', count: 36, x: 10, y: 65, color: '#f43f5e', dashPos: {x: 22, y: 12} },
+            { id: 'clarify', count: 9, x: 33, y: 65, color: '#38bdf8', dashPos: {x: 40, y: 12} },
+            { id: 'follow', count: 10, x: 50, y: 65, color: '#f59e0b', dashPos: {x: 58, y: 12} },
+            { id: 'compliant', count: 49, x: 68, y: 65, color: '#10b981', dashPos: {x: 78, y: 12} }
+        ];
+
+        const dataContainer = document.getElementById('data-container');
+        const modulesGrid = document.getElementById('modules-grid');
+        const elements = [];
+
+        function init() {
+            let statusFlat = []; statusGroups.forEach(g => { for(let i=0; i<g.count; i++) statusFlat.push(g.id); });
+            for (let i = 0; i < totalPoints; i++) {
+                const el = document.createElement('div');
+                el.className = 'data-element absolute flex items-center justify-center';
+                el.dataset.status = statusFlat[i];
+                el.dataset.localIdx = elements.filter(e => e.dataset.status === statusFlat[i]).length;
+                el.innerHTML = `<div class="inner-card w-10 h-10 bg-white shadow-lg flex items-center justify-center font-bold text-[8px] transition-all duration-700"></div>`;
+                dataContainer.appendChild(el);
+                elements.push(el);
+            }
+
+            modules.forEach((mod) => {
+                const card = document.createElement('div');
+                card.className = `group h-56 perspective-1000 cursor-pointer`;
+                card.onclick = () => card.classList.toggle('flipped');
+                card.innerHTML = `<div class="card-inner w-full h-full"><div class="card-front bg-white border border-slate-100 shadow-xl"><div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-4"><i data-lucide="${mod.icon}" class="text-blue-600 w-8 h-8"></i></div><h3 class="text-xs font-black uppercase text-slate-800">${mod.name}</h3></div><div class="card-back p-6 flex flex-col justify-center"><p class="text-[11px] font-bold leading-relaxed">${mod.desc}</p></div></div>`;
+                modulesGrid.appendChild(card);
+            });
+        }
+
+        function getStyle(idx, step) {
+            if (step === 0 || step >= 6) return { top: '50%', left: '50%', opacity: 0, scale: 0 };
+            const el = elements[idx];
+            const status = statusGroups.find(s => s.id === el.dataset.status);
+            const lIdx = parseInt(el.dataset.localIdx);
+
+            if (step === 1) { 
+                const rx = (Math.sin(idx * 789.12) * 42) + 50; const ry = (Math.cos(idx * 456.78) * 42) + 50;
+                return { top: `${ry}%`, left: `${rx}%`, opacity: 0.4, scale: 0.85, rotate: idx * 10 };
+            }
+            if (step === 2) { 
+                const gridC = 6; const r = Math.floor(lIdx/gridC); const c = lIdx % gridC;
+                return { top: `${58 + r * 4.5}%`, left: `${status.x + c * 3.5}%`, opacity: 1, scale: 0.9, color: status.color, rotate: 0 };
+            }
+            if (step === 3) {
+                return { top: `${status.dashPos.y}%`, left: `${status.dashPos.x}%`, opacity: el.dataset.status === 'compliant' ? 0 : 1, scale: 0.5, color: status.color, rotate: 0 };
+            }
+            if (step === 4) {
+                if (el.dataset.status === 'compliant') return { top: '12%', left: '78%', opacity: 0, scale: 0 };
+                const nonCompliantIdx = elements.filter((e, i) => i < idx && e.dataset.status !== 'compliant').length;
+                const angle = (nonCompliantIdx / 55) * Math.PI * 2 + (Date.now() / 2500);
+                return { top: `${50 + Math.sin(angle)*36}%`, left: `${50 + Math.cos(angle)*34}%`, opacity: 1, scale: 0.85, color: '#3b82f6' };
+            }
+            if (step === 5) return { top: '50%', left: '50%', opacity: 0.05, scale: 0.2 };
+            return { top: '50%', left: '50%', opacity: 0 };
+        }
+
+        function update() {
+            const s = steps[state.activeStep];
+            document.getElementById('prev-btn').disabled = state.activeStep === 0;
+            document.getElementById('next-btn').disabled = state.activeStep === steps.length - 1;
+            document.querySelectorAll('.step-layer').forEach((l, i) => l.classList.toggle('active', i === state.activeStep));
+
+            const pipsContainer = document.getElementById('nav-pips-container');
+            pipsContainer.innerHTML = '';
+            steps.forEach((_, i) => {
+                const pip = document.createElement('div');
+                pip.className = `h-1 rounded-full transition-all duration-500 ${i === state.activeStep ? 'w-6 bg-blue-600' : 'w-1.5 bg-slate-200'}`;
+                pipsContainer.appendChild(pip);
+            });
+
+            const dash = document.getElementById('dynamic-dashboard');
+            if (state.activeStep >= 2 && state.activeStep <= 3) {
+                dash.style.opacity = "1"; dash.style.top = state.activeStep === 3 ? "50%" : "30px";
+                dash.style.transform = state.activeStep === 3 ? "translate(-50%, -50%) scale(0.7)" : "translateX(-50%) scale(0.9)";
+                statusGroups.forEach(g => {
+                    let curr = 0; const el = document.getElementById(`count-${g.id}`);
+                    const itv = setInterval(() => { if (!el || curr >= g.count) { if(el) el.textContent = g.count; clearInterval(itv); return; } el.textContent = curr++; }, 20);
+                });
+            } else { dash.style.opacity = "0"; }
+
+            const buildingVis = document.getElementById('building-visual');
+            const buildingWrap = document.getElementById('building-wrap');
+            if (state.activeStep === 4) {
+                buildingVis.innerHTML = '<i data-lucide="building-2" class="w-full h-full text-blue-600 animate-pulse"></i>';
+                buildingWrap.classList.add('building-glow');
+            } else if (state.activeStep > 4) {
+                buildingVis.innerHTML = '<i data-lucide="building-2" class="w-full h-full text-blue-700"></i>';
+            } else {
+                buildingVis.innerHTML = '<i data-lucide="building" class="w-full h-full opacity-40"></i>';
+                buildingWrap.classList.remove('building-glow');
+            }
+
+            const scoreEl = document.getElementById('governance-score');
+            const shieldEl = document.getElementById('final-shield');
+            if (state.activeStep === 5) {
+                shieldEl.classList.add('shield-glow-green');
+                let start = 0; const end = 100; const duration = 1500; const stepTime = duration / end;
+                const timer = setInterval(() => { start++; scoreEl.textContent = start + "%"; if (start >= end) clearInterval(timer); }, stepTime);
+            } else {
+                shieldEl.classList.remove('shield-glow-green');
+                scoreEl.textContent = "0%";
+            }
+
+            elements.forEach((el, i) => {
+                const card = el.querySelector('.inner-card');
+                if (state.activeStep === 3) el.style.transitionDelay = `${i * 20}ms`;
+                else el.style.transitionDelay = '0ms';
+                if (el.dataset.status === 'compliant') { card.innerHTML = "100%"; card.style.color = "#10b981"; card.style.borderColor = "#10b981"; card.className = "inner-card w-10 h-10 bg-white shadow-lg rounded-full border flex items-center justify-center font-bold text-[8px]"; }
+                else if (state.activeStep >= 3) { card.innerHTML = `<i data-lucide="clipboard-list" class="w-5 h-5"></i>`; card.style.color = '#3b82f6'; card.style.borderColor = '#3b82f6'; card.className = "inner-card w-10 h-10 bg-white shadow-xl rounded-xl border flex items-center justify-center"; }
+                else { card.innerHTML = `<i data-lucide="file-text" class="w-4 h-4"></i>`; card.style.color = '#94a3b8'; card.style.borderColor = '#e2e8f0'; card.className = "inner-card w-10 h-10 bg-white shadow-md rounded-xl border flex items-center justify-center"; }
+                const st = getStyle(i, state.activeStep);
+                el.style.top = st.top; el.style.left = st.left; el.style.opacity = st.opacity;
+                el.style.transform = `scale(${st.scale}) rotate(${st.rotate || 0}deg)`;
+                if (st.color && state.activeStep === 2) card.style.borderColor = st.color;
+            });
+            lucide.createIcons();
+        }
+
+        function loop() {
+            if (state.activeStep === 4) {
+                elements.forEach((el, i) => { if (el.dataset.status !== 'compliant') { const st = getStyle(i, state.activeStep); el.style.top = st.top; el.style.left = st.left; } });
+            }
+            requestAnimationFrame(loop);
+        }
+
+        document.getElementById('next-btn').onclick = () => { if (state.activeStep < steps.length-1) { state.activeStep++; update(); } };
+        document.getElementById('prev-btn').onclick = () => { if (state.activeStep > 0) { state.activeStep--; update(); } };
+        window.addEventListener('resize', update);
+        window.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') document.getElementById('next-btn').click(); if (e.key === 'ArrowLeft') document.getElementById('prev-btn').click(); });
+        init(); lucide.createIcons(); update(); loop();
+    </script>
+</body>
+</html>
